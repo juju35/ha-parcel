@@ -1,5 +1,6 @@
 # ha-parcel
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-parcel/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-parcel/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-parcel/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-parcel/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-parcel)](https://github.com/juju35/ha-parcel/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-parcel/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-parcel/main/custom_components/parcel/brand/icon.png" alt="Parcel" width="120"></p>
 
@@ -58,6 +60,7 @@ Each state maps to Parcel's (in transit, out for delivery, awaiting pickup, fail
 - With Parcel: a **Parcel Premium** subscription (the API is reserved to it) and an API key, generated on [web.parcelapp.net](https://web.parcelapp.net)
 - Without Parcel: the [17TRACK](https://www.home-assistant.io/integrations/seventeentrack/) or [AfterShip](https://www.home-assistant.io/integrations/aftership/) integration set up
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -82,6 +85,7 @@ If your dashboards are in YAML mode, the card is loaded on every page without go
 ### Manual
 
 Copy `custom_components/parcel/` to `/config/custom_components/parcel/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
