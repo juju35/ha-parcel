@@ -410,7 +410,10 @@ def main():
 
     with sync_playwright() as p:
         chromium = os.environ.get("CHROMIUM_PATH")
-        browser = p.chromium.launch(executable_path=chromium) if chromium else p.chromium.launch()
+        # --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a
+        # tile is redrawn over its previous content, so an anti-aliased edge depended on the frames drawn before (CI
+        # timing) and the same capture came out with different pixels from one run to the next.
+        browser = p.chromium.launch(executable_path=chromium or None, args=["--disable-partial-raster"])
         context = browser.new_context(
             device_scale_factor=2, viewport={"width": 1000, "height": 2400}, timezone_id="Europe/Paris"
         )
