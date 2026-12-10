@@ -146,7 +146,8 @@ export class ParcelCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
       this._resize = this._resize || new ResizeObserver((entries) => {
-        var w = Math.round(entries[entries.length - 1].contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        var w = entries[entries.length - 1].contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
@@ -511,13 +512,11 @@ export class ParcelCard extends HTMLElement {
       var fits = () => {
         var title = 0;
         if (name && getComputedStyle(name).display !== 'none') {
-          var range = document.createRange();
-          range.selectNodeContents(name);
           var cs = getComputedStyle(name);
-          title = Math.max(name.scrollWidth, range.getBoundingClientRect().width) + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0) +
+          title = parcelTextWidth(name) + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0) +
             (parseFloat(getComputedStyle(row).columnGap) || 0);
         }
-        return title + chip.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.5;
+        return title + chip.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.05;
       };
       if (fits()) continue;
       t.classList.add('below');
@@ -528,7 +527,7 @@ export class ParcelCard extends HTMLElement {
       var bb = banner?.getBoundingClientRect();
       var ground = banner ? parseFloat(getComputedStyle(banner).getPropertyValue('--road-h')) || 0 : 0;
       var tall = !!bb && (tb.top < bb.top - 0.5 || tb.bottom > bb.bottom - ground + 0.5);
-      if (!tall && !(text && text.scrollWidth > text.clientWidth + 0.5)) continue;
+      if (!tall && !(text && parcelTextWidth(text) > text.getBoundingClientRect().width + 0.05)) continue;
       t.classList.add('dot-only');
       t.classList.remove('below');
       if (!fits()) t.classList.add('below');
@@ -1140,6 +1139,20 @@ export class ParcelCard extends HTMLElement {
         ' .pill .draw { stroke-dasharray: none; } .chevron, .delivery { transition: none; } }',
     ].join('\n');
   }
+}
+
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+export function parcelTextWidth(el) {
+  var w = 0;
+  try {
+    var range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
 }
 
 // A click inside Home Assistant's dialogs (more-info, confirmations) is not "outside" the card.

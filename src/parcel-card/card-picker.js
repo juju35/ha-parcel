@@ -66,4 +66,4 @@ export function pickerDefine(tag, Card, options) {
   return customElements.define(tag, lazy, options);
 }
 
-export var PARCEL_CARD_VERSION = '1.10.0';
+export var PARCEL_CARD_VERSION = '1.10.1';
