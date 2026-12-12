@@ -784,8 +784,8 @@ export class ParcelCard extends HTMLElement {
       (src === 'parcel' ? '<label class="check"><input type="checkbox" name="push"> ' + parcelEsc(t.push) + '</label>' : '') +
       '<div class="msg"></div>' +
       (src === 'parcel' ? '<div class="hint">' + parcelEsc(t.limit) + '</div>' : '') +
-      '<div class="actions"><button type="button" class="cancel">' + parcelEsc(t.cancel) + '</button>' +
-      '<button type="button" class="submit">' + parcelEsc(t.submit) + '</button></div>';
+      '<div class="actions"><button type="button" class="cancel"><span>' + parcelEsc(t.cancel) + '</span></button>' +
+      '<button type="button" class="submit"><span>' + parcelEsc(t.submit) + '</span></button></div>';
     form.querySelector('.cancel').addEventListener('click', this._toggleForm.bind(this));
     form.querySelector('.submit').addEventListener('click', this._submit.bind(this));
     form.addEventListener('keydown', function (ev) {
@@ -863,7 +863,7 @@ export class ParcelCard extends HTMLElement {
     var msgEl = form.querySelector('.msg');
     var btn = form.querySelector('.submit');
     btn.disabled = true;
-    btn.textContent = t.adding;
+    btn.innerHTML = '<span>' + parcelEsc(t.adding) + '</span>';
     msgEl.textContent = '';
     Promise.resolve(this._hass.callService(call[0], call[1], call[2])).then(() => {
       msgEl.className = 'msg ok';
@@ -1038,7 +1038,7 @@ export class ParcelCard extends HTMLElement {
       '.list { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 6px; }',
       '.list:empty { display: none; }',
       '.empty { padding: 6px 4px; font-size: 13px; color: var(--secondary-text-color); }',
-      '.delivery { padding: 8px 10px 8px 8px; cursor: pointer; border-radius: 12px; background: var(--secondary-background-color, rgba(127,127,127,.1)); transition: background .2s; }',
+      '.delivery { padding: 8px 10px 8px 8px; cursor: pointer; border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.1)); transition: background .2s; }',
       '.delivery:hover { background: color-mix(in srgb, var(--c) 12%, var(--secondary-background-color, transparent)); }',
       '.desc:focus-visible, .tracking:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }',
       '.row { display: flex; align-items: flex-start; gap: 10px; }',
@@ -1095,10 +1095,15 @@ export class ParcelCard extends HTMLElement {
       '.msg.error { color: color-mix(in srgb, var(--error-color, #db4437) 50%, var(--primary-text-color)); }',
       '.msg.ok { color: color-mix(in srgb, var(--success-color, #43a047) 50%, var(--primary-text-color)); }',
       '.actions { display: flex; justify-content: flex-end; gap: 8px; }',
-      '.actions button { font: inherit; padding: 6px 14px; border-radius: 10px; border: none; cursor: pointer;' +
-        ' background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--primary-text-color); }',
-      '.actions .submit { background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: color-mix(in srgb, var(--primary-color) 50%, var(--primary-text-color)); }',
-      '.actions .submit:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-color) 24%, transparent); }',
+      // No filled button (ha-* charter): an outline on a see-through face, the padding 1 px less so they keep their size.
+      // The 13 px text is on the label: the button keeps the card's font size, hence its line height and its height.
+      '.actions button { font: inherit; font-weight: 500; padding: 5px 13px; border-radius: 18px; box-sizing: border-box; cursor: pointer;' +
+        ' background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }',
+      // A zero-width character in the button's own font keeps its line, hence its height, whatever the card's font size.
+      '.actions button::before { content: "\\200b"; }',
+      '.actions button span { font-size: 13px; }',
+      '.actions button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-color) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color) 40%, transparent); }',
+      '.actions .submit { border-color: color-mix(in srgb, var(--primary-color) 60%, transparent); color: color-mix(in srgb, var(--primary-color) 50%, var(--primary-text-color)); }',
       '.actions button:disabled { opacity: 0.6; cursor: default; }',
       // ── Mini card: a 240 px preferred width, a lower banner with the featured parcel, the detail button top right.
       ':host([mini])::before { grid-template-columns: minmax(0, 240px); }',
