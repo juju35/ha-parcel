@@ -38,3 +38,10 @@ test("charter: an outline at rest", () => {
     assert.match(rule.body, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/, sel);
   }
 });
+
+test("charter: the form's buttons keep their height with the 13 px label (a strut in the card's font)", () => {
+  assert.ok(rules.some((r) => r.sel === ".actions button::before" && /content: "\\\\200b"/.test(r.body)));
+  assert.ok(rules.some((r) => r.sel === ".actions button span" && /font-size: 13px/.test(r.body)));
+  assert.doesNotMatch(rules.find((r) => r.sel === ".actions button").body, /font-size/);
+  assert.match(source, /class="submit"><span>/);
+});
