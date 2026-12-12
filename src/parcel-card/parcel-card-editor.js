@@ -97,14 +97,17 @@ export class ParcelCardEditor extends HTMLElement {
       this._form.addEventListener('value-changed', this._valueChanged.bind(this));
       this.appendChild(this._form);
     }
-    // The labels follow the language picked in the editor: rebuilt only when it changes.
+    // The labels follow the language picked in the editor: the schema (with its translated option labels) is set again
+    // only when it changes, e.g. once the language's translations have loaded after a first render in English, with a
+    // new label function so that the field names are translated again as well.
     var lang = parcelLang(this._hass, this._config);
     var source = this._config.source || 'parcel';
-    if (lang !== this._lang || source !== this._schemaSource) {
-      this._lang = lang;
-      this._schemaSource = source;
-      var t = ParcelI18n[lang].editor;
-      this._form.schema = parcelEditorSchema(t, source);
+    var t = ParcelI18n[lang].editor;
+    var schema = parcelEditorSchema(t, source);
+    var key = JSON.stringify([lang, source, schema, t]);
+    if (key !== this._schemaKey) {
+      this._schemaKey = key;
+      this._form.schema = schema;
       this._form.computeLabel = (field) => t[field.name] || field.name;
     }
     this._form.hass = this._hass;
