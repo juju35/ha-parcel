@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 - 2026-12-13
+
+### Fixes
+- The card's header pastille takes the cyan of the new Parcel icon's family (`#35b5d4`, was orange `#ff7a00`), as the integration's icon and its tile on the showcase site.
+
 ## 1.11.0 - 2026-12-13
 
 ### Features
