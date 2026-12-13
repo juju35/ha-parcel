@@ -71,6 +71,32 @@ export function parcelMorph(root, html) {
   parcelMorphChildren(root, tpl.content);
 }
 
+// Copies text to the clipboard. The Clipboard API exists only in a secure context (HTTPS, localhost):
+// over plain HTTP (Home Assistant reached by its LAN address) it falls back to a hidden textarea and
+// execCommand('copy'), then gives the focus back. Rejects when neither works, so that no copy is
+// confirmed that did not happen.
+export async function parcelCopyText(text, root) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    var previous = root?.activeElement || document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(field);
+    try {
+      field.focus({ preventScroll: true });
+      field.select();
+      if (!document.execCommand?.('copy')) throw error;
+    } finally {
+      field.remove();
+      previous?.focus?.({ preventScroll: true });
+    }
+  }
+}
+
 export class ParcelCard extends HTMLElement {
   static getConfigElement() {
     return document.createElement('parcel-card-editor');
@@ -698,11 +724,11 @@ export class ParcelCard extends HTMLElement {
     this._onListClick(ev);
   }
 
-  // The copy can be refused (iframe, companion app permission, plain http): caught, and a short
-  // check mark confirms a successful copy.
+  // The copy can be refused (iframe, companion app permission): caught, and a short check mark
+  // confirms a successful copy only. Over plain http, where the Clipboard API does not exist,
+  // parcelCopyText falls back to a hidden textarea.
   _copy(el) {
-    if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(el.getAttribute('data-copy')).then(() => {
+    parcelCopyText(el.getAttribute('data-copy'), this.shadowRoot).then(() => {
       el.classList.add('copied');
       setTimeout(() => el.classList.remove('copied'), 1000);
     }).catch(() => {});
