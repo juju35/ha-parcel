@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2 - 2026-12-13
+
+### Fixes
+- Copying a tracking number from the card works when Home Assistant is reached over plain HTTP (by its LAN address): without the Clipboard API, the card falls back to a hidden text field, and the check mark shows only when the copy really happened.
+
 ## 1.11.1 - 2026-12-13
 
 ### Fixes
