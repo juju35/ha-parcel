@@ -986,12 +986,13 @@ test('the header icon takes the colour of the featured parcel, grey without any'
   assert.match(css, /\.hero\.night \.logo \{[^}]*color: color-mix\(in srgb, var\(--pc-state/);
 });
 
-test('each card gets its own moon mask id, so two cards on a page never clash', () => {
-  const a = headerCard({ 'sensor.a': sensor('sensor.a') });
-  const b = headerCard({ 'sensor.a': sensor('sensor.a') });
-  const id = (h) => h.match(/<mask id="([^"]+)"/)[1];
-  assert.notEqual(id(a.header.html), id(b.header.html));
-  assert.match(a.header.html, new RegExp(`mask="url\\(#${id(a.header.html)}\\)"`));
+test('the picture has no id to share between two cards, and is drawn again for the night', () => {
+  const day = headerCard({ 'sensor.a': sensor('sensor.a') }, { illustration_theme: 'day' }).header.html;
+  const night = headerCard({ 'sensor.a': sensor('sensor.a') }, { illustration_theme: 'night' }).header.html;
+  assert.doesNotMatch(day, /<svg class="scene"[\s\S]*? id="|url\(#/);
+  assert.match(day, /class="sun"/);
+  assert.match(night, /class="moon"/);
+  assert.match(night, /class="stars"/);
 });
 
 test('delivered parcels get their own tab, the active ones stay first', () => {

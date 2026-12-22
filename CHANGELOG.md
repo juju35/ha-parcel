@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 - 2026-12-22
+
+### Features
+- The street of the illustrated header is redrawn, day and night: a row of town houses with a street lamp, a bigger delivery van, and a parcel shop with its window full of parcels.
+- Every scene keeps its animation: the van brings the parcel to the door, drives by, leaves a notice; the parcel waits in the shop's window or lies on the doorstep. With no parcel, a tree and a bench.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.12.0 - 2026-12-22
 
 ### Features

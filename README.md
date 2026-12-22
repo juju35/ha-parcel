@@ -30,7 +30,7 @@ Home Assistant integration for [Parcel](https://parcelapp.net): see the deliveri
 - `parcel.add_delivery` action to add a delivery from an automation, a script or the card
 - `parcel.refresh` action to force an update
 - `custom:parcel-card` card, **shipped with the integration** and loaded automatically: an animated street as header, the deliveries as tiles in **Active / Delivered** tabs, events on click, add form (with carrier search for Parcel)
-- The illustration follows the most pressing parcel: the van brings it to the door, drives by while it is in transit, leaves a notice on the door after a failed attempt; the parcel waits in the parcel shop to be picked up, or lies on the doorstep once delivered
+- The illustration, a row of town houses, follows the most pressing parcel: the van brings it to the door, drives by while it is in transit, leaves a notice on the door after a failed attempt; the parcel waits in the window of the parcel shop to be picked up, or lies on the doorstep once delivered
 - `illustration_background: false` keeps the houses and the van without the sky and the road, on the card's own background
 - **Night mode** of the illustration: stars, moon, lit windows and the van's headlight; it comes with the dark theme of Home Assistant (a light theme keeps the day picture after sunset), or is forced with `illustration_theme`
 - Tiles with a tinted round icon and its state badge, the state line in the state's color, the expected date and the carrier as pills; the parcel out for delivery has a van running along its way, a failed attempt shakes, a delivered parcel gets its check mark drawn
