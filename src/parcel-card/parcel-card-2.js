@@ -5,11 +5,10 @@
 // An open <dialog> keeps its `open` state: it is driven by showModal() / close().
 import { PARCEL_ACCENT } from "./header-icon.js";
 import { PARCEL_DEFAULTS } from "./i18n-helpers.js";
-import { PARCEL_CHIP, PARCEL_STATUS_STYLE, parcelDate, parcelErrorText, parcelEsc, parcelFeatured, parcelHeaderColor, parcelIsAdmin, parcelLang, parcelLocale, parcelNight, parcelParseDate, parcelScene, parcelSceneOf } from "./illustration.js";
+import { PARCEL_CHIP, PARCEL_STATUS_STYLE, fitScene, parcelDate, parcelErrorText, parcelEsc, parcelFeatured, parcelHeaderColor, parcelIsAdmin, parcelLang, parcelLocale, parcelNight, parcelParseDate, parcelScene, parcelSceneOf } from "./illustration.js";
 import { ParcelI18n } from "./i18n/parceli18n.js";
 import { PARCEL_SOURCE_NAMES, parcelFindSourceEntity, parcelFrom17Track, parcelFromAftership, parcelSourceOf } from "./sources.js";
 
-export var parcelUid = 0;
 
 // 17TRACK requests by account, shared by the cards: { at, promise }.
 export var PARCEL_17_REQUESTS = {};
@@ -432,12 +431,14 @@ export class ParcelCard extends HTMLElement {
     var unavailable = !st || st.state === 'unavailable' || st.state === 'unknown';
     // The mini card with nothing to unfold keeps the refresh and add buttons in its banner, in place of the expand one.
     var idle = compact && !!st && (unavailable || !deliveries.length);
-    var key = [!!st, c.show_refresh, canAdd, parcelLang(this._hass, c), compact, hero, idle].join('|');
+    // The picture is drawn for the day or for the night.
+    var night = parcelNight(this._hass, c);
+    var key = [!!st, c.show_refresh, canAdd, parcelLang(this._hass, c), compact, hero, idle, hero && night].join('|');
     if (this._headerKey !== key || !header.querySelector('.head')) {
       this._headerKey = key;
       header.className = hero ? 'header hero' : 'header';
       header.innerHTML =
-        (hero ? `${parcelScene(this._uid || (this._uid = ++parcelUid))}<div class="road"><span class="marks"></span></div>` : '') +
+        (hero ? `${parcelScene(night)}<div class="road"><span class="marks"></span></div>` : '') +
         '<div class="head">' +
         // The compact mini card counts the other parcels on the way in a badge on its icon.
         (compact ? `<div class="mark">${this._iconHtml()}<span class="more" hidden></span></div>` : this._iconHtml()) +
@@ -470,7 +471,7 @@ export class ParcelCard extends HTMLElement {
     var featured = unavailable ? null : parcelFeatured(deliveries);
     header.style?.setProperty('--pc-state', parcelHeaderColor(featured));
     if (hero) {
-      header.classList?.toggle('night', parcelNight(this._hass, c));
+      header.classList?.toggle('night', night);
       // illustration_background: false keeps the houses and the van, without the sky and the road.
       header.classList?.toggle('bare', c.illustration_background === false);
       header.setAttribute?.('data-scene', parcelSceneOf(featured));
@@ -558,6 +559,7 @@ export class ParcelCard extends HTMLElement {
       t.classList.remove('below');
       if (!fits()) t.classList.add('below');
     }
+    fitScene(this.shadowRoot, '.head :is(.name, .chip, .sub, .l2)', 0.5);
   }
 
   // The banner of the compact mini card: the featured parcel, its state pill, its carrier and what comes next.
@@ -974,10 +976,13 @@ export class ParcelCard extends HTMLElement {
       '.header.hero { display: block; padding: 0; height: var(--hero-h); overflow: hidden; --hero-h: 90px; --road-h: 10px; --scene-max: 56%;' +
         ' --scene-w: min(calc((var(--hero-h) - var(--road-h) + 5px) * 2.5), var(--scene-max));' +
         ' --sky-text: #0d2a45; --sky-muted: #3b5b78; color: var(--sky-text);' +
-        ' background: linear-gradient(90deg, #f1f8ff 0%, #e2f1fd 34%, #b9def8 70%, #9fd0f3 100%); }',
+        ' background: linear-gradient(180deg, #e3f2fd, #9fd0f5); }',
       '.header.hero.night { --sky-text: #ffffff; --sky-muted: rgba(255,255,255,.78);' +
-        ' background: linear-gradient(90deg, #1b2f52 0%, #15284a 36%, #0f1f3d 72%, #0a1830 100%); }',
-      '.hero .scene { position: absolute; z-index: 1; right: 0; bottom: calc(var(--road-h) - 5px); height: calc(100% - var(--road-h) + 5px); width: var(--scene-w); }',
+        ' background: linear-gradient(180deg, #14233f, #294468); }',
+      // --scene-w is the width the text leaves the street, which fades in after it; --k its scale.
+      '.hero .scene { position: absolute; z-index: 1; right: 0; bottom: calc(var(--road-h) - 5px); width: calc(230px * var(--k, 1)); height: calc(85px * var(--k, 1)); overflow: hidden;' +
+        ' -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px));' +
+        ' mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }',
       '.hero .road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--road-h); background: #8e9399; box-shadow: inset 0 1px 0 #7a8087; }',
       '.hero.night .road { background: #2c323b; box-shadow: inset 0 1px 0 #1f242b; }',
       '.hero .road .marks { position: absolute; left: 0; right: 0; top: calc(50% - .8px); height: 1.6px;' +
@@ -993,30 +998,15 @@ export class ParcelCard extends HTMLElement {
       '.hero .buttons { position: absolute; z-index: 3; top: 5px; right: 5px; gap: 4px; }',
       '.hero .hbtn, .hero .detail { color: #33506b; background: rgba(255,255,255,.55); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }',
       '.hero.night .hbtn, .hero.night .detail { color: #ffffff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }',
-      // Scenery colours, day and night.
-      '.scene .sun { fill: #ffd65a; } .scene .moon, .scene .stars { display: none; fill: #f3eed2; }',
-      '.night .scene .sun { display: none; } .night .scene .moon, .night .scene .stars { display: inline; } .scene .stars { fill: #ffffff; }',
-      '.scene .clouds { fill: #ffffff; opacity: .92; } .night .scene .clouds { opacity: .1; }',
-      '.scene .hill { fill: #a7d39f; } .night .scene .hill { fill: #1d3a4a; }',
-      '.scene .wall { fill: #f4f6f8; stroke: #cfd7df; stroke-width: .5; } .night .scene .wall { fill: #2a3646; stroke: #3a4759; }',
-      '.scene .roof { fill: #ffffff; } .scene .roof.grey { fill: #90a4ae; } .night .scene .roof { fill: #34404f; } .night .scene .roof.grey { fill: #3a4759; }',
-      '.scene .eave { fill: none; stroke: var(--pc-accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }',
-      '.scene .win { fill: #86b9de; } .night .scene .win { fill: #ffcf6e; }',
-      '.scene .door { fill: #8d6e63; transform-box: fill-box; transform-origin: left; } .night .scene .door { fill: #5d4037; }',
-      '.scene .awning { fill: #ffa600; } .scene .stripes { stroke: #ffffff; stroke-width: 1.6; }',
-      '.scene .box { fill: #e0a85a; stroke: #a86a25; stroke-width: .5; } .scene .tape { stroke: #a86a25; stroke-width: .5; }',
-      '.scene .notice rect { fill: #ffffff; stroke: #db4437; stroke-width: .6; } .scene .notice path { stroke: #db4437; stroke-width: 1; stroke-linecap: round; }',
-      '.scene .tick circle { fill: #43a047; } .scene .tick path { fill: none; stroke: #ffffff; stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; }',
-      '.scene .cargo { fill: #ffffff; stroke: #cfd5db; stroke-width: .5; } .night .scene .cargo { fill: #dfe5ea; }',
-      '.scene .stripe { fill: var(--pc-accent); } .scene .cab { fill: #039be5; } .scene .glass { fill: #e3f4fd; } .night .scene .glass { fill: #ffe7a8; }',
-      '.scene .beam { fill: #ffe9a0; opacity: 0; } .night .scene .beam { opacity: .35; } .scene .lamp { fill: #ffd54a; }',
-      '.scene .wheel { fill: #37474f; stroke: #263238; stroke-width: .6; }',
       // What each scene shows (data-scene on the header): the van, the parcel it carries, the shop, the notice…
-      '.scene .shop, .scene .notice, .scene .left, .scene .carried, .scene .van { display: none; }',
+      '.scene .shop, .scene .notice, .scene .left, .scene .carried, .scene .van, .scene .park, [data-scene="pickup"] .scene .town { display: none; }',
+      '[data-scene="idle"] .scene .park { display: inline; }',
       '[data-scene="pickup"] .scene .shop, [data-scene="failed"] .scene .notice, [data-scene="delivered"] .scene .left { display: inline; }',
       '[data-scene="drop"] .scene .carried, [data-scene="drop"] .scene .van, [data-scene="failed"] .scene .van, [data-scene="transit"] .scene .van { display: inline; }',
       // ── Animations of the scene, each one 8 s or a divisor of it, so a recording of 8 s loops.
-      '.scene .van { transform: translateX(104px); } .scene .carried { transform: translate(152.5px, 69px); }',
+      // Where the van stops: before the orange door it delivers to, or before the green one it leaves a notice on.
+      '.scene .van { --stop: 332px; transform: translateX(var(--stop)); } [data-scene="failed"] .scene .van { --stop: 304px; } .scene .carried { transform: translate(382px, 71px); }',
+      '.scene .door { transform-box: fill-box; transform-origin: left; }',
       '.scene .bodywork { animation: parcel-bob .5s ease-in-out infinite; }',
       '[data-scene="drop"] .scene .van, [data-scene="failed"] .scene .van { animation: parcel-stop 8s infinite; }',
       '[data-scene="transit"] .scene .van { animation: parcel-pass 8s linear infinite; }',
@@ -1028,10 +1018,10 @@ export class ParcelCard extends HTMLElement {
       '.scene .cloud { animation: parcel-drift 4s ease-in-out infinite alternate; } .scene .cloud.c2 { animation-delay: -2s; animation-direction: alternate-reverse; }',
       '.scene .stars .tw { animation: parcel-blink 4s ease-in-out infinite; }',
       '@keyframes parcel-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.6px); } }',
-      '@keyframes parcel-stop { 0% { transform: translateX(-46px); animation-timing-function: ease-out; } 38%, 62% { transform: translateX(104px); animation-timing-function: ease-in; } 100% { transform: translateX(236px); } }',
-      '@keyframes parcel-pass { from { transform: translateX(-46px); } to { transform: translateX(236px); } }',
-      '@keyframes parcel-carry { 0%, 42% { transform: translate(118px, 64px) scale(.5); opacity: 0; } 47% { transform: translate(132px, 60px) scale(1); opacity: 1; }' +
-        ' 55%, 94% { transform: translate(152.5px, 69px); opacity: 1; } 100% { transform: translate(152.5px, 69px); opacity: 0; } }',
+      '@keyframes parcel-stop { 0% { transform: translateX(120px); animation-timing-function: ease-out; } 38%, 62% { transform: translateX(var(--stop)); animation-timing-function: ease-in; } 100% { transform: translateX(436px); } }',
+      '@keyframes parcel-pass { from { transform: translateX(150px); } to { transform: translateX(436px); } }',
+      '@keyframes parcel-carry { 0%, 42% { transform: translate(350px, 64px) scale(.5); opacity: 0; } 47% { transform: translate(364px, 58px) scale(1); opacity: 1; }' +
+        ' 55%, 94% { transform: translate(382px, 71px); opacity: 1; } 100% { transform: translate(382px, 71px); opacity: 0; } }',
       '@keyframes parcel-door { 0%, 42%, 60%, 100% { transform: scaleX(1); } 46%, 56% { transform: scaleX(.2); } }',
       '@keyframes parcel-notice { 0%, 56% { opacity: 0; transform: rotate(0); } 60% { opacity: 1; transform: rotate(-6deg); } 64% { transform: rotate(5deg); } 68%, 94% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; } }',
       '.scene .notice { transform-box: fill-box; transform-origin: top center; }',
@@ -1050,6 +1040,7 @@ export class ParcelCard extends HTMLElement {
       // A narrow card keeps the sky and the road for its texts: no scenery.
       // Narrow card: no street, the texts take the width; only the title line keeps clear of the corner buttons.
       '.hero { --btns-w: 34px; } .hero:has(.buttons > :nth-child(2)) { --btns-w: 62px; } .hero:has(.buttons > :nth-child(3)) { --btns-w: 90px; }',
+      '@container pc-card (max-width: 340px) { .hero { --k: .75; } }',
       '@container pc-card (max-width: 300px) { ha-card:not(.mini) .hero .scene { display: none; } ha-card:not(.mini) .hero .head { right: 0; padding-right: var(--btns-w); } }',
       '@container pc-card (max-width: 260px) { .hero .head { padding-right: 8px !important; } .hero .trow > .name { margin-right: calc(var(--btns-w) - 8px); } }',
       // ── Tabs, right under the header.
