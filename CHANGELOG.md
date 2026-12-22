@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 - 2026-12-22
+
+### Features
+- Add detail to the parcel scene in the illustrated header.
+
 ## 1.11.2 - 2026-12-13
 
 ### Fixes
