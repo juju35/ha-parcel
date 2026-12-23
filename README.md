@@ -348,7 +348,7 @@ Python tests live in `tests/` (pytest); the card's JavaScript tests live in `tes
 
 1. Bump the version in `custom_components/parcel/manifest.json` and `PARCEL_CARD_VERSION` in `src/parcel-card/card-picker.js`
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-parcel/blob/main/CHANGELOG.md)
-3. Push to `main`: the **Release** workflow creates the tag and the GitHub release with the changelog section as notes
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it creates the tag and the GitHub release with the changelog section as notes
 
 ## Translations
 
