@@ -1277,3 +1277,22 @@ test("the status pill is measured only once <ha-card> has drawn its content", as
   delete context.getComputedStyle;
   delete context.document.createRange;
 });
+
+test('the card is drawn again when Home Assistant switches between light and dark', () => {
+  const states = { 'sensor.a': sensor('sensor.a') };
+  const self = Object.assign(Object.create(ParcelCard.prototype), { _config: { entity: 'sensor.a' } });
+  let renders = 0;
+  self._render = () => renders++;
+  const hass = (darkMode) => ({ locale: { language: 'en' }, states, themes: { darkMode } });
+  self.hass = hass(false);
+  self.hass = hass(false);
+  assert.equal(renders, 1);
+  self.hass = hass(true);
+  assert.equal(renders, 2);
+  // The day picture is asked for: the theme changes nothing
+  self._config = { entity: 'sensor.a', illustration_theme: 'day' };
+  self.hass = hass(false);
+  renders = 0;
+  self.hass = hass(true);
+  assert.equal(renders, 0);
+});

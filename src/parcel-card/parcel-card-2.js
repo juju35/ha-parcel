@@ -142,9 +142,12 @@ export class ParcelCard extends HTMLElement {
     var entityId = this._entityId();
     // Parcel's sensor as it is; 17TRACK and AfterShip read into the same shape.
     var st = parcelSourceOf(this._config) === 'parcel' ? (entityId ? hass.states[entityId] : null) : this._sourceState(hass);
-    // Only redraw when the sensor changed, so typing in the form is never interrupted.
-    if (first || st !== this._lastState) {
+    // The day / night picture follows the theme.
+    var night = this._config ? parcelNight(hass, this._config) : false;
+    // Only redraw when the sensor or the picture changed, so typing in the form is never interrupted.
+    if (first || st !== this._lastState || night !== this._lastNight) {
       this._lastState = st;
+      this._lastNight = night;
       this._render();
     }
   }
