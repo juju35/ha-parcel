@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-parcel/main/custom_components/parcel/brand/icon.png" alt="Parcel" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-parcel">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center">
   <a href="https://www.17track.net"><img src="https://raw.githubusercontent.com/juju35/ha-parcel/main/images/17track.png" alt="17TRACK" height="32"></a>&nbsp;&nbsp;&nbsp;
   <a href="https://www.aftership.com"><img src="https://raw.githubusercontent.com/juju35/ha-parcel/main/images/aftership.png" alt="AfterShip" height="32"></a>
