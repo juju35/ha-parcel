@@ -45,6 +45,7 @@ export default {
     max_events: 'Zdarzenia wyświetlane po rozwinięciu przesyłki',
     language: 'Język',
     lang_auto: 'Automatycznie',
+    animations: 'Animacje',
     illustration: 'Ilustracja',
     illustration_theme: 'Motyw ilustracji',
     illustration_background: 'Tło ilustracji',

@@ -45,6 +45,7 @@ export default {
     max_events: 'Evenimente afișate la extinderea unui colet',
     language: 'Limbă',
     lang_auto: 'Automat',
+    animations: 'Animații',
     illustration: 'Ilustrație',
     illustration_theme: 'Tema ilustrației',
     illustration_background: 'Fundalul ilustrației',

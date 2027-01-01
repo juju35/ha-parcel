@@ -45,6 +45,7 @@ export default {
     max_events: 'Кількість подій у розгорнутій посилці',
     language: 'Мова',
     lang_auto: 'Автоматично',
+    animations: 'Анімації',
     illustration: 'Ілюстрація',
     illustration_theme: 'Тема ілюстрації',
     illustration_background: 'Тло ілюстрації',

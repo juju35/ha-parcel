@@ -45,6 +45,7 @@ export default {
     max_events: 'Événements affichés quand un colis est déplié',
     language: 'Langue',
     lang_auto: 'Automatique',
+    animations: 'Animations',
     illustration: 'Illustration',
     illustration_theme: 'Thème de l\'illustration',
     illustration_background: 'Fond de l\'illustration',

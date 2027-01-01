@@ -45,6 +45,7 @@ export default {
     max_events: 'Events shown when a parcel is expanded',
     language: 'Language',
     lang_auto: 'Auto',
+    animations: 'Animations',
     illustration: 'Illustration',
     illustration_theme: 'Illustration theme',
     illustration_background: 'Illustration background',
