@@ -3,6 +3,7 @@
 // them, so that a state update never re-creates the pictures (SVG scenes, logos) nor restarts their animations, and the
 // card keeps its height (a re-created card is laid out again, which can move the dashboard under the reader's eyes).
 // An open <dialog> keeps its `open` state: it is driven by showModal() / close().
+import { parcelAirplane } from "./airplane.js";
 import { PARCEL_ACCENT } from "./header-icon.js";
 import { PARCEL_DEFAULTS } from "./i18n-helpers.js";
 import { PARCEL_CHIP, PARCEL_STATUS_STYLE, fitScene, parcelDate, parcelErrorText, parcelEsc, parcelFeatured, parcelHeaderColor, parcelIsAdmin, parcelLang, parcelLocale, parcelNight, parcelParseDate, parcelScene, parcelSceneOf } from "./illustration.js";
@@ -169,7 +170,7 @@ export class ParcelCard extends HTMLElement {
     });
     (this._outsideWatch = this._outsideWatch || parcelWatchOutside(this, (ev) => this._onOutside(ev))).on();
     // Back on the page after leaving it: drawn again in its default state.
-    if (this._left && this._hass && this._config) this._render();
+    if ((this._left || this._config?.airplane) && this._hass && this._config) this._render();
     this._left = false;
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
@@ -187,6 +188,8 @@ export class ParcelCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._stopFlight?.();
+    this._stopFlight = null;
     this._outsideWatch?.off();
     this._resize?.disconnect();
     this._fitWidth = null;
@@ -436,8 +439,11 @@ export class ParcelCard extends HTMLElement {
     var idle = compact && !!st && (unavailable || !deliveries.length);
     // The picture is drawn for the day or for the night.
     var night = parcelNight(this._hass, c);
-    var key = [!!st, c.show_refresh, canAdd, parcelLang(this._hass, c), compact, hero, idle, hero && night].join('|');
+    var flight = hero && !compact && c.airplane === true && c.animations !== false && c.illustration_background !== false;
+    var key = [flight, !!st, c.show_refresh, canAdd, parcelLang(this._hass, c), compact, hero, idle, hero && night].join('|');
     if (this._headerKey !== key || !header.querySelector('.head')) {
+      this._stopFlight?.();
+      this._stopFlight = null;
       this._headerKey = key;
       header.className = hero ? 'header hero' : 'header';
       header.innerHTML =
@@ -471,6 +477,7 @@ export class ParcelCard extends HTMLElement {
       var detailBtn = header.querySelector('.detail');
       if (detailBtn) detailBtn.addEventListener('click', this._toggleDetail.bind(this));
     }
+    if (flight && !this._stopFlight && this.isConnected) this._stopFlight = parcelAirplane(header, night);
     var featured = unavailable ? null : parcelFeatured(deliveries);
     header.style?.setProperty('--pc-state', parcelHeaderColor(featured));
     if (hero) {
@@ -994,6 +1001,18 @@ export class ParcelCard extends HTMLElement {
       '.header.hero.night { --sky-text: #ffffff; --sky-muted: rgba(255,255,255,.78);' +
         ' background: linear-gradient(180deg, #14233f, #294468); }',
       // --scene-w is the width the text leaves the street, which fades in after it; --k its scale.
+      // Only the scenery changes. Keep the actual count, status and controls on top.
+      '.hero.airplane > .scene, .hero.airplane > .road { display:none; }',
+      '.hero.airplane .flight { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }',
+      'ha-card:not(.mini) .header.hero.airplane .head { right:var(--btns-w); top:6px; bottom:auto; padding:2px 6px 2px 12px; gap:5px; }',
+      '.hero.airplane .logo { height:36px; width:36px; background:#eef6fded; }',
+      '.hero.airplane.night .logo { background:#294469ec; }',
+      '.hero.airplane .titles { gap:2px; } .hero.airplane .trow { gap:3px; }',
+      '.hero.airplane .name, .hero.airplane .sub { width:fit-content; max-width:100%; box-sizing:border-box; padding:1px 5px; border-radius:7px; background:#d7ecfbee; }',
+      '.hero.airplane.night .name, .hero.airplane.night .sub { background:#132b4cee; }',
+      '.hero.airplane .head .chip.st { background:color-mix(in srgb,var(--c) 16%,#fff); }',
+      '.hero.airplane.night .head .chip.st { background:color-mix(in srgb,var(--c) 28%,#101e38); }',
+      '@container pc-card (max-width: 360px) { ha-card:not(.mini) .header.hero.airplane .head { padding-left:7px; gap:3px; } .hero.airplane .head .chip.st { font-size:10.5px; padding-inline:5px; } }',
       '.hero .scene { position: absolute; z-index: 1; right: 0; bottom: calc(var(--road-h) - 5px); width: calc(230px * var(--k, 1)); height: calc(85px * var(--k, 1)); overflow: hidden;' +
         ' -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px));' +
         ' mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }',

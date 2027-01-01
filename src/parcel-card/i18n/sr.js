@@ -45,6 +45,7 @@ export default {
     max_events: 'Догађаји приказани када се пошиљка прошири',
     language: 'Језик',
     lang_auto: 'Аутоматски',
+    airplane: 'Авион',
     animations: 'Анимације',
     illustration: 'Илустрација',
     illustration_theme: 'Тема илустрације',

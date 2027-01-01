@@ -1296,3 +1296,80 @@ test('the card is drawn again when Home Assistant switches between light and dar
   self.hass = hass(true);
   assert.equal(renders, 0);
 });
+
+test('airplane is opt-in in the native editor and independent from animations', () => {
+  const options = vm.runInContext('parcelEditorSchema(ParcelI18n.en.editor, "seventeentrack")', context);
+  const fields = options.find((opt) => opt.type === 'grid').schema;
+  assert.ok(fields.find((opt) => opt.name === 'airplane').selector.boolean);
+  assert.equal(vm.runInContext('PARCEL_DEFAULTS.airplane', context), false);
+  assert.equal(vm.runInContext('ParcelI18n.fr.editor.airplane', context), 'Avion');
+});
+
+test('one flight per header, teardown, theme and native fallbacks', () => {
+  let starts = 0;
+  let stops = 0;
+  const original = vm.runInContext('parcelAirplane', context);
+  context.parcelAirplane = () => {
+    starts++;
+    return () => { stops++; };
+  };
+  try {
+    const self = headerCard({ 'sensor.a': sensor('sensor.a') });
+    self.isConnected = true;
+    const set = (extra = {}) => self.setConfig({ entity: 'sensor.a', airplane: true, ...extra });
+    for (const key of ['illustration', 'illustration_background', 'animations', 'airplane']) set({ [key]: false });
+    assert.equal(starts, 0);
+    set();
+    self._render();
+    assert.equal(starts, 1);
+    set({ illustration_theme: 'night' });
+    assert.equal(starts, 2);
+    assert.equal(stops, 1);
+    set({ airplane: false });
+    assert.equal(stops, 2);
+    assert.match(self.header.html, /class="scene"/);
+    set();
+    self.disconnectedCallback();
+    assert.equal(stops, 3);
+  } finally {
+    context.parcelAirplane = original;
+  }
+});
+
+test('the loaded truck and opaque plane leave together, then the plane climbs clear of the right edge', () => {
+  const make = vm.runInContext('parcelFlightDrawing', context);
+  const oldPath = context.Path2D;
+  context.Path2D = class {};
+  try {
+    let flight, van, xy;
+    const noop = () => {};
+    const ctx = {
+      setTransform: noop, beginPath: noop, fill: noop, roundRect: noop, arc: noop,
+      save: noop, restore: noop, scale: noop,
+      createLinearGradient: () => ({ addColorStop: noop }),
+      translate(x, y) { xy = { x, y }; if (y === 81) van = x; },
+      rotate(angle) { flight = { ...xy, angle, opacity: this.globalAlpha }; },
+    };
+    const draw = make({ getContext: () => ctx });
+    for (const width of [296, 369, 770, 1130]) {
+      for (const dark of [false, true]) {
+        draw(width, 5.55, dark);
+        const parked = flight, pickup = van;
+        assert.equal(parked.x, width / 2);
+        draw(width, 6.35, dark);
+        assert.ok(van > pickup && flight.x > parked.x && flight.angle < 0);
+        const lifting = flight;
+        draw(width, 7.35, dark);
+        assert.ok(flight.y < lifting.y && flight.x > lifting.x);
+        assert.ok(flight.x < width && van < width);
+        for (let frame = 0; frame <= 110; frame++) {
+          draw(width, 5.55 + frame / 30, dark);
+          assert.equal(flight.opacity, 1);
+        }
+        assert.ok(flight.x > width + 42 * Math.min(1, width / 380));
+      }
+    }
+  } finally {
+    context.Path2D = oldPath;
+  }
+});

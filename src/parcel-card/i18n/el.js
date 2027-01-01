@@ -45,6 +45,7 @@ export default {
     max_events: 'Συμβάντα που εμφανίζονται σε ανεπτυγμένο δέμα',
     language: 'Γλώσσα',
     lang_auto: 'Αυτόματα',
+    airplane: 'Αεροπλάνο',
     animations: 'Κινούμενα σχέδια',
     illustration: 'Εικονογράφηση',
     illustration_theme: 'Θέμα εικονογράφησης',

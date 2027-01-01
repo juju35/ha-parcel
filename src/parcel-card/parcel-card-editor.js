@@ -25,6 +25,7 @@ export function parcelEditorSchema(t, source) {
         { name: 'show_refresh', selector: { boolean: {} } },
         { name: 'show_add', selector: { boolean: {} } },
         { name: 'illustration', selector: { boolean: {} } },
+        { name: 'airplane', selector: { boolean: {} } },
         { name: 'animations', selector: { boolean: {} } },
         { name: 'illustration_background', selector: { boolean: {} } },
       ],

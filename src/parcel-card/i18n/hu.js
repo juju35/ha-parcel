@@ -45,6 +45,7 @@ export default {
     max_events: 'Megjelenített események kibontott csomagnál',
     language: 'Nyelv',
     lang_auto: 'Automatikus',
+    airplane: 'Repülőgép',
     animations: 'Animációk',
     illustration: 'Illusztráció',
     illustration_theme: 'Az illusztráció témája',

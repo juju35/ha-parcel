@@ -45,6 +45,7 @@ export default {
     max_events: 'Eventi mostrati quando una spedizione è espansa',
     language: 'Lingua',
     lang_auto: 'Automatica',
+    airplane: 'Aereo',
     animations: 'Animazioni',
     illustration: 'Illustrazione',
     illustration_theme: 'Tema dell\'illustrazione',

@@ -45,6 +45,7 @@ export default {
     max_events: 'Eventos mostrados al desplegar un envío',
     language: 'Idioma',
     lang_auto: 'Automático',
+    airplane: 'Avión',
     animations: 'Animaciones',
     illustration: 'Ilustración',
     illustration_theme: 'Tema de la ilustración',

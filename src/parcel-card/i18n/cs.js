@@ -45,6 +45,7 @@ export default {
     max_events: 'Události zobrazené po rozbalení zásilky',
     language: 'Jazyk',
     lang_auto: 'Automaticky',
+    airplane: 'Letadlo',
     animations: 'Animace',
     illustration: 'Ilustrace',
     illustration_theme: 'Motiv ilustrace',
