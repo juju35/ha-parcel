@@ -45,6 +45,7 @@ export default {
     max_events: 'Hændelser, der vises, når en pakke er udvidet',
     language: 'Sprog',
     lang_auto: 'Automatisk',
+    animations: 'Animationer',
     illustration: 'Illustration',
     illustration_theme: 'Illustrationstema',
     illustration_background: 'Illustrationens baggrund',

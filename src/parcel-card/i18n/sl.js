@@ -45,6 +45,7 @@ export default {
     max_events: 'Dogodki, prikazani ob razširjeni pošiljki',
     language: 'Jezik',
     lang_auto: 'Samodejno',
+    animations: 'Animacije',
     illustration: 'Ilustracija',
     illustration_theme: 'Tema ilustracije',
     illustration_background: 'Ozadje ilustracije',
