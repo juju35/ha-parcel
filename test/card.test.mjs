@@ -1314,7 +1314,8 @@ test('one flight per header, teardown, theme and native fallbacks', () => {
     return () => { stops++; };
   };
   try {
-    const self = headerCard({ 'sensor.a': sensor('sensor.a') });
+    const on = (...codes) => sensor('sensor.a', { deliveries: codes.map((c, i) => ({ id: String(i), status_code: c, status: c ? 'in_transit' : 'delivered', events: [] })) });
+    const self = headerCard({ 'sensor.a': on(2) });
     self.isConnected = true;
     const set = (extra = {}) => self.setConfig({ entity: 'sensor.a', airplane: true, ...extra });
     for (const key of ['illustration', 'illustration_background', 'animations', 'airplane']) set({ [key]: false });
@@ -1331,6 +1332,13 @@ test('one flight per header, teardown, theme and native fallbacks', () => {
     set();
     self.disconnectedCallback();
     assert.equal(stops, 3);
+    // Nothing on the way, or only delivered parcels: the street. The plane comes back with a parcel.
+    for (const [state, flying] of [[on(), 0], [on(0), 0], [on(0, 2), 1], [on(0), 0]]) {
+      const before = starts - stops;
+      self._lastState = state;
+      self._render();
+      assert.equal(starts - stops, flying, `${before} -> ${flying}`);
+    }
   } finally {
     context.parcelAirplane = original;
   }

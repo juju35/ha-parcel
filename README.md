@@ -129,7 +129,7 @@ type: custom:parcel-card
 | `show_refresh` | `true` | Show the refresh button (counts towards the 20 requests per hour) |
 | `max_events` | `5` | Number of events shown when a delivery is expanded |
 | `illustration` | `true` | The animated street as header; `false` for a classic header with the round icon |
-| `airplane` | `false` | Show the plane and van in the full header, including the expanded mini card. Requires the illustration, background and animations. The compact header keeps its street. |
+| `airplane` | `false` | Show the plane and van in the full header, including the expanded mini card. Requires the illustration, background and animations, and a parcel on the way: without one, the street stays. The compact header keeps its street. |
 | `animations` | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_background` | `true` | The sky and the road behind the street; `false` keeps only the houses and the van, on the card's own background |
 | `illustration_theme` | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
@@ -260,7 +260,7 @@ The mini card expanded by its detail button: the full card.
 
 #### Optional airplane
 
-Switch on **Airplane** in the visual editor or add `airplane: true` to an existing card. In a ten-second loop, the plane lands and hands the parcel to the van. As the van drives towards the houses, the plane takes off again. This illustration is decorative. The status badge and count still come from the selected tracking source.
+Switch on **Airplane** in the visual editor or add `airplane: true` to an existing card. In a ten-second loop, the plane lands and hands the parcel to the van. As the van drives towards the houses, the plane takes off again. This illustration is decorative. The status badge and count still come from the selected tracking source. With nothing on the way, or only delivered parcels, the usual street is shown.
 
 The scene follows the illustration theme. With reduced motion enabled, it holds the transfer still. Turn off **Airplane** to restore the usual status-specific scene.
 

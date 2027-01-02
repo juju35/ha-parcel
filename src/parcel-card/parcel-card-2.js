@@ -441,7 +441,9 @@ export class ParcelCard extends HTMLElement {
     var idle = compact && !!st && (unavailable || !deliveries.length);
     // The picture is drawn for the day or for the night.
     var night = parcelNight(this._hass, c);
-    var flight = hero && !compact && c.airplane === true && c.animations !== false && c.illustration_background !== false;
+    // The plane brings a parcel: only with one on the way, else the street tells there is none (or that it was delivered).
+    var coming = deliveries.some((d) => d.status_code !== 0);
+    var flight = coming && hero && !compact && c.airplane === true && c.animations !== false && c.illustration_background !== false;
     var key = [flight, !!st, c.show_refresh, canAdd, parcelLang(this._hass, c), compact, hero, idle, hero && night].join('|');
     if (this._headerKey !== key || !header.querySelector('.head')) {
       this._stopFlight?.();
