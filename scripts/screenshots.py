@@ -242,8 +242,15 @@ SHOTS = [
     },
 ]
 
-# One GIF per animation (8 s, the loop of the scene), each with its -dark twin.
+# One GIF per animation, each with its -dark twin.
 ANIMATIONS = [
+    {
+        "file": "scene-airplane",
+        "config": {"airplane": True, "title": "Parcels"},
+        "scene": "transit",
+        "width": 360,
+        "seconds": 10,
+    },
     *(
         {"file": f"scene-{scene}", "config": {}, "scene": scene, "element": "parcel-mini-card", "width": 300}
         for scene in ("drop", "transit", "pickup", "failed", "delivered")
@@ -373,10 +380,29 @@ def animate(context, shot, *, fps=15, seconds=8, refreshing=False):
     width = shot.get("width", WIDTH)
     box = page.locator("#root").bounding_box()
     clip = {"x": 0, "y": 0, "width": width + 32, "height": int(box["height"] + 0.999) + 32}
+    flight = shot["config"].get("airplane")
+    if flight:
+        # Web Animations cannot seek the canvas. Draw the same frames on a detached copy
+        # of its surface, leaving the real title, status and action buttons in the capture.
+        banner = page.locator(".header.hero")
+        clip = banner.bounding_box()
+        banner.locator("canvas.flight").evaluate(
+            """canvas => {
+              const snapshot = canvas.cloneNode(false);
+              canvas.replaceWith(snapshot);
+              const paint = parcelFlightDrawing(snapshot);
+              const width = Math.round(snapshot.parentElement.getBoundingClientRect().width);
+              const dark = snapshot.parentElement.classList.contains('night');
+              window.seekFlight = ms => paint(width, ms / 1000, dark);
+            }"""
+        )
     frames = round(fps * seconds)
     with tempfile.TemporaryDirectory() as frame_dir:
         for i in range(frames):
-            page.evaluate(f"(t) => ({PAUSE_ANIMATIONS})(t)", (i * 1000) / fps)
+            ms = (i * 1000) / fps
+            page.evaluate(f"(t) => ({PAUSE_ANIMATIONS})(t)", ms)
+            if flight:
+                page.evaluate("ms => window.seekFlight(ms)", ms)
             page.screenshot(path=f"{frame_dir}/f{i:03d}.png", clip=clip)
         page.close()
         out = f"{frame_dir}/{shot['file']}.gif"

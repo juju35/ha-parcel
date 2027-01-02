@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0 - 2027-01-02
+
+### Features
+- **Optional airplane scene** in the full Parcel Card header. Set `airplane: true` or switch on Airplane in the editor to see the plane land, transfer the parcel to the van and take off again, as long as a parcel is on the way. The original street scene remains the default.
+
 ## 1.14.0 - 2027-01-01
 
 ### Features

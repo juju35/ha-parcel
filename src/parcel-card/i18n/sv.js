@@ -45,6 +45,7 @@ export default {
     max_events: 'Händelser som visas när ett paket är expanderat',
     language: 'Språk',
     lang_auto: 'Automatiskt',
+    airplane: 'Flygplan',
     animations: 'Animationer',
     illustration: 'Illustration',
     illustration_theme: 'Illustrationstema',

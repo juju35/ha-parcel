@@ -45,6 +45,7 @@ export default {
     max_events: 'Angezeigte Ereignisse bei aufgeklappter Sendung',
     language: 'Sprache',
     lang_auto: 'Automatisch',
+    airplane: 'Flugzeug',
     animations: 'Animationen',
     illustration: 'Illustration',
     illustration_theme: 'Thema der Illustration',

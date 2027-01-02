@@ -45,6 +45,7 @@ export default {
     max_events: 'Getoonde gebeurtenissen bij een uitgeklapte zending',
     language: 'Taal',
     lang_auto: 'Automatisch',
+    airplane: 'Vliegtuig',
     animations: 'Animaties',
     illustration: 'Illustratie',
     illustration_theme: 'Thema van de illustratie',

@@ -45,6 +45,7 @@ export default {
     max_events: 'Число событий в раскрытой посылке',
     language: 'Язык',
     lang_auto: 'Автоматически',
+    airplane: 'Самолёт',
     animations: 'Анимации',
     illustration: 'Иллюстрация',
     illustration_theme: 'Тема иллюстрации',

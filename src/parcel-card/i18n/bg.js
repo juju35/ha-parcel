@@ -45,6 +45,7 @@ export default {
     max_events: 'Събития, показвани при разгъната пратка',
     language: 'Език',
     lang_auto: 'Автоматично',
+    airplane: 'Самолет',
     animations: 'Анимации',
     illustration: 'Илюстрация',
     illustration_theme: 'Тема на илюстрацията',

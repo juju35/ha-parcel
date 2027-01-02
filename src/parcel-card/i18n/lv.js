@@ -45,6 +45,7 @@ export default {
     max_events: 'Notikumi, kas redzami izvērstam sūtījumam',
     language: 'Valoda',
     lang_auto: 'Automātiski',
+    airplane: 'Lidmašīna',
     animations: 'Animācijas',
     illustration: 'Ilustrācija',
     illustration_theme: 'Ilustrācijas tēma',
