@@ -4,6 +4,8 @@ Usage: python scripts/screenshots.py  (needs `pip install playwright pillow` and
 CHROMIUM_PATH=/path/to/chrome to use another browser)
 A screenshot is rewritten only when its decoded pixels change, so a re-render never commits identical images.
 The clock is frozen on 18 October 2026 in Paris, so expected dates stay the same.
+The workflow commits the captures on the branch of the pull request, except when it comes from a fork: refresh them after
+its merge, with a pull request from this repository that touches this file.
 """
 
 import json
