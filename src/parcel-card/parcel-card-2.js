@@ -170,7 +170,9 @@ export class ParcelCard extends HTMLElement {
     });
     (this._outsideWatch = this._outsideWatch || parcelWatchOutside(this, (ev) => this._onOutside(ev))).on();
     // Back on the page after leaving it: drawn again in its default state.
-    if ((this._left || this._config?.airplane) && this._hass && this._config) this._render();
+    if (this._left && this._hass && this._config) this._render();
+    // Drawn before it was on the page: only the flight is missing.
+    this._startFlight?.();
     this._left = false;
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
@@ -477,7 +479,8 @@ export class ParcelCard extends HTMLElement {
       var detailBtn = header.querySelector('.detail');
       if (detailBtn) detailBtn.addEventListener('click', this._toggleDetail.bind(this));
     }
-    if (flight && !this._stopFlight && this.isConnected) this._stopFlight = parcelAirplane(header, night);
+    this._flight = flight ? () => parcelAirplane(header, night) : null;
+    this._startFlight?.();
     var featured = unavailable ? null : parcelFeatured(deliveries);
     header.style?.setProperty('--pc-state', parcelHeaderColor(featured));
     if (hero) {
@@ -521,6 +524,11 @@ export class ParcelCard extends HTMLElement {
     var refresh = header.querySelector('.refresh-btn');
     if (refresh) refresh.classList.toggle('spinning', !!this._refreshing);
     this._fitPill();
+  }
+
+  // One flight per header, only on the page. Without a canvas the street stays, and is not asked again at each update.
+  _startFlight() {
+    if (this._flight && !this._stopFlight && this.isConnected) this._stopFlight = this._flight() || (() => {});
   }
 
   // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the

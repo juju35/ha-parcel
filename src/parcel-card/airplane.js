@@ -244,8 +244,9 @@ export function parcelAirplane(header, night) {
     }
   }
   const resize = new ResizeObserver(resume);
-  const view = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const view = new IntersectionObserver((entries) => {
+    // Several may come at once: the last one is where the header is now.
+    visible = entries[entries.length - 1].isIntersecting;
     resume();
   });
   header.prepend(canvas);
